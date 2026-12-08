@@ -20,14 +20,42 @@ learned from historical trip data where the actual travel time is known.
 
 ```
 data/
-  raw/          # original dataset (not committed if large)
-  processed/    # cleaned data
-notebooks/      # EDA & experiments (one per member/task)
-src/            # reusable code (cleaning, features, training, evaluation)
-models/         # saved trained models
-app/            # GUI / real-time prediction app
-reports/        # figures, metrics, final report
+  raw/                 # original Kaggle files (not committed — too large)
+  processed/           # cleaned_taxi.csv (output of 01)
+notebooks/
+  01_data_cleaning.ipynb             # Person 1
+  02_eda_feature_engineering.ipynb   # Person 2
+  03_preprocessing.ipynb             # Person 3
+  04_linear_regression.ipynb         # Person 1
+  05_polynomial_regression.ipynb     # Person 2
+  06_ridge_lasso.ipynb               # Person 3
+  07_tree_based_models.ipynb         # Person 4
+  08_knn_svr.ipynb                   # Person 5
+  09_ensemble_models.ipynb           # Person 6
+  10_catboost.ipynb                  # Person 7
+  11_model_comparison.ipynb          # Person 6
+src/
+  preprocessing.py                   # Person 3
+  feature_engineering.py             # Person 2
+  prediction.py                      # Person 7
+models/
+  best_pipeline.joblib               # final chosen model (used by the app)
+app/
+  app.py                             # GUI / real-time prediction (Person 7)
+results/
+  metrics/                           # one CSV of metrics per model
+  figures/                           # saved plots
 ```
+
+## 📊 Data (Kaggle)
+
+| Source | Link | Join key |
+|--------|------|----------|
+| Trips (competition) | https://www.kaggle.com/competitions/nyc-taxi-trip-duration | — |
+| OSRM road routes | https://www.kaggle.com/datasets/atmarouane/nyc-taxi-trip-noisy | `id` |
+| Weather 2016 | https://www.kaggle.com/datasets/mathijs/weather-data-in-new-york-city-2016 | pickup date |
+
+Run `01_data_cleaning.ipynb` first — every other notebook reads `data/processed/cleaned_taxi.csv`.
 
 ## ✅ Grading Checklist
 

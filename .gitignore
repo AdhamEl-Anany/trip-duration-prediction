@@ -18,3 +18,4 @@ data/processed/*
 *.zip
 *.pkl
 *.joblib
+!models/best_pipeline.joblib
