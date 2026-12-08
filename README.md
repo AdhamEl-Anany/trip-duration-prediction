@@ -75,9 +75,3 @@ Run `01_data_cleaning.ipynb` first — every other notebook reads `data/processe
 3. Commit your work, then `git push -u origin <branch>`
 4. Open a Pull Request to `main` and ask a teammate to review
 5. **Never push directly to `main`.**
-
-## ⚙️ Setup
-
-```bash
-pip install -r requirements.txt
-```
