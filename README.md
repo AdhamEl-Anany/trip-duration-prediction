@@ -4,7 +4,7 @@ A regression ML project that estimates how long a trip will take (ETA) using spa
 (pickup / drop-off), temporal (hour, weekday/weekend) and external (traffic, weather) features,
 learned from historical trip data where the actual travel time is known.
 
-## 👥 Team & Task Split
+##  Team & Task Split
 
 | # | Main Task | Models |
 |---|-----------|--------|
@@ -16,7 +16,7 @@ learned from historical trip data where the actual travel time is known.
 | 6 | Ensemble Models & Model Comparison | AdaBoost + Gradient Boosting + LightGBM |
 | 7 | Machine Learning + GUI + Real-Time Prediction | CatBoost |
 
-## 📁 Project Structure
+##  Project Structure
 
 ```
 data/
@@ -47,7 +47,7 @@ results/
   figures/                           # saved plots
 ```
 
-## 📊 Data (Kaggle)
+##  Data (Kaggle)
 
 | Source | Link | Join key |
 |--------|------|----------|
@@ -57,7 +57,7 @@ results/
 
 Run `01_data_cleaning.ipynb` first — every other notebook reads `data/processed/cleaned_taxi.csv`.
 
-## ✅ Grading Checklist
+##  Grading Checklist
 
 - [ ] GitHub teamwork — every member commits, uses branches & PRs
 - [ ] Large, real-world, messy dataset
@@ -68,7 +68,7 @@ Run `01_data_cleaning.ipynb` first — every other notebook reads `data/processe
 - [ ] Bonus: newer models (XGBoost, LightGBM, CatBoost)
 - [ ] Bonus: simple GUI app
 
-## 🔀 Git Workflow
+##  Git Workflow
 
 1. `git pull origin main`
 2. `git checkout -b <your-name>/<task>` (e.g. `ahmed/data-cleaning`)
