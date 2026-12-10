@@ -55,13 +55,33 @@ results/
 | OSRM road routes | https://www.kaggle.com/datasets/atmarouane/nyc-taxi-trip-noisy | `id` |
 | Weather 2016 | https://www.kaggle.com/datasets/mathijs/weather-data-in-new-york-city-2016 | pickup date |
 
-Run `01_data_cleaning.ipynb` first — every other notebook reads `data/processed/cleaned_taxi.csv`.
+### Cleaned dataset (ready to use)
+**https://www.kaggle.com/datasets/adhamalanany/nyc-taxi-trip-duration-cleaned** — `cleaned_taxi.csv` (1,447,244 rows × 42 columns), the output of `01_data_cleaning.ipynb`.
+
+- **On Kaggle:** open your notebook → *Add Input* → search for the dataset above. The notebooks find it automatically under `/kaggle/input`.
+- **Locally:** download it and put `cleaned_taxi.csv` in `data/processed/` (it is not committed to Git — 416 MB, over GitHub's 100 MB limit).
+- **Features:** use the shared feature code so all models are trained on the same inputs:
+  ```python
+  from src.feature_engineering import add_features, get_feature_columns
+  df = add_features(df)
+  features = get_feature_columns(df)
+  ```
+- **Split:** `train_test_split(X, y, test_size=0.2, random_state=42)` on the full data, so every model has the same test set.
+- **Target:** `trip_duration_log` (= `log1p(trip_duration)`), so RMSE on this scale = RMSLE. Save metrics to `results/metrics/<model>.csv` with columns `model, RMSLE, R2 (log), MAE (s), RMSE (s)`.
+
+##  Results so far (same test set: 289,449 trips)
+
+| Model | Person | RMSLE ↓ | R² (log) ↑ | MAE (s) ↓ | RMSE (s) ↓ | Best params (GridSearchCV) |
+|---|---|---|---|---|---|---|
+| Baseline (mean) | 1 | 0.729 | 0.000 | 442.6 | 679.5 | — |
+| Linear Regression | 1 | 0.448 | 0.622 | 273.6 | 459.5 | `fit_intercept=True, positive=False` |
+| Polynomial Regression | 2 | **0.365** | **0.749** | **203.7** | 632.5 | `degree=3, interaction_only=False` (on 8 key features) |
 
 ##  Grading Checklist
 
 - [ ] GitHub teamwork — every member commits, uses branches & PRs
-- [ ] Large, real-world, messy dataset
-- [ ] Cleaning: missing values, duplicates, outliers, imbalance, encoding, scaling
+- [x] Large, real-world, messy dataset
+- [x] Cleaning: missing values, duplicates, outliers, imbalance, encoding, scaling
 - [ ] Train all studied regression models + justify best model
 - [ ] GridSearchCV / hyperparameter tuning
 - [ ] Evaluation metrics: MAE, RMSE, R² (and RMSLE)
