@@ -76,9 +76,11 @@ results/
 |---|---|---|---|---|---|---|
 | Baseline (mean) | 1 | 0.729 | 0.000 | 442.6 | 679.5 | — |
 | Linear Regression | 1 | 0.448 | 0.622 | 273.6 | 459.5 | `fit_intercept=True, positive=False` |
-| Polynomial Regression | 2 | **0.365** | **0.749** | 203.7 | 632.5 | `degree=3, interaction_only=False` (on 8 key features) |
-| Ridge | 3 | 0.366 | 0.748 | **203.1** | **376.2** | `alpha=0.1, degree=3` |
+| Polynomial Regression | 2 | 0.365 | 0.749 | 203.7 | 632.5 | `degree=3, interaction_only=False` (on 8 key features) |
+| Ridge | 3 | 0.366 | 0.748 | 203.1 | 376.2 | `alpha=0.1, degree=3` |
 | Lasso | 3 | 0.373 | 0.738 | 211.7 | 1479.9 | `alpha=0.001, degree=3` (keeps 87 of 215 inputs) |
+| KNN | 5 | 0.371 | 0.741 | 204.6 | 330.2 | `n_neighbors=20, weights='distance', p=1` (trained on 100k rows) |
+| SVR (RBF) | 5 | **0.340** | **0.783** | **186.4** | **306.9** | `C=10, gamma=0.005, epsilon=0.2` (trained on 30k rows) |
 
 ##  Grading Checklist
 
