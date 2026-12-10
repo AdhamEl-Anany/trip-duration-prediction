@@ -1,0 +1,2 @@
+model,RMSLE,R2 (log),MAE (s),RMSE (s)
+CatBoost,0.2853,0.8469,153.5346,259.2877
