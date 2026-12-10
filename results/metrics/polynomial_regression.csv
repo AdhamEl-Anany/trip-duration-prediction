@@ -1,0 +1,2 @@
+model,RMSLE,R2 (log),MAE (s),RMSE (s)
+Polynomial Regression,0.3654,0.7487,203.6517,632.506
