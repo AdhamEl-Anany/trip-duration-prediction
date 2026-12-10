@@ -60,6 +60,7 @@ results/
 
 - **On Kaggle:** open your notebook → *Add Input* → search for the dataset above. The notebooks find it automatically under `/kaggle/input`.
 - **Locally:** download it and put `cleaned_taxi.csv` in `data/processed/` (it is not committed to Git — 416 MB, over GitHub's 100 MB limit).
+- **Preprocessing:** use `split_data()` and `make_preprocessor()` from `src/preprocessing.py` (median imputer + StandardScaler inside the Pipeline, same split for every model).
 - **Features:** use the shared feature code so all models are trained on the same inputs:
   ```python
   from src.feature_engineering import add_features, get_feature_columns
@@ -75,7 +76,9 @@ results/
 |---|---|---|---|---|---|---|
 | Baseline (mean) | 1 | 0.729 | 0.000 | 442.6 | 679.5 | — |
 | Linear Regression | 1 | 0.448 | 0.622 | 273.6 | 459.5 | `fit_intercept=True, positive=False` |
-| Polynomial Regression | 2 | **0.365** | **0.749** | **203.7** | 632.5 | `degree=3, interaction_only=False` (on 8 key features) |
+| Polynomial Regression | 2 | **0.365** | **0.749** | 203.7 | 632.5 | `degree=3, interaction_only=False` (on 8 key features) |
+| Ridge | 3 | 0.366 | 0.748 | **203.1** | **376.2** | `alpha=0.1, degree=3` |
+| Lasso | 3 | 0.373 | 0.738 | 211.7 | 1479.9 | `alpha=0.001, degree=3` (keeps 87 of 215 inputs) |
 
 ##  Grading Checklist
 
