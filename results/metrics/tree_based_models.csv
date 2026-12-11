@@ -1,0 +1,4 @@
+model,RMSLE,R2 (log),MAE (s),RMSE (s)
+Decision Tree,0.3424,0.7794,189.5,306.1
+Random Forest,0.3196,0.8078,176.4,291.7
+XGBoost,0.2965,0.8345,161.9,271.4
