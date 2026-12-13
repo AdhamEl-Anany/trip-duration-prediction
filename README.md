@@ -37,11 +37,13 @@ notebooks/
 src/
   preprocessing.py                   # Person 3
   feature_engineering.py             # Person 2
-  prediction.py                      # Person 7
+  prediction.py                      # Person 7 - real-time prediction
+  train_best_model.py                # Person 7 - trains and saves the final model
 models/
   best_pipeline.joblib               # final chosen model (used by the app)
 app/
   app.py                             # GUI / real-time prediction (Person 7)
+  templates/, static/                # web page (HTML / CSS / JS)
 results/
   metrics/                           # one CSV of metrics per model
   figures/                           # saved plots
@@ -91,6 +93,20 @@ results/
 
 Full comparison and justification of the best model: `notebooks/11_model_comparison.ipynb` (CatBoost is best on all four metrics).
 
+##  Run the app (GUI + real-time prediction)
+
+```bash
+pip install -r requirements.txt
+python app/app.py          # then open http://127.0.0.1:5000
+```
+
+- Pick the pickup and drop-off from the list or click the map (drag the A / B markers to adjust).
+- **Leave now** uses the current time and refreshes every minute; **Schedule** predicts any date and time.
+- Weather, passengers and vendor can be changed; the estimate updates immediately.
+- Shows the trip time, usual range (80% of real test trips), arrival time, road distance, traffic delay and the same trip at every hour of the day.
+- The road route comes live from the public OSRM server; without internet it is estimated from similar training trips.
+- The model is CatBoost, saved in `models/best_pipeline.joblib`. To rebuild it: `python src/train_best_model.py` (needs `data/processed/cleaned_taxi.csv`, about 12 minutes).
+
 ##  Grading Checklist
 
 - [ ] GitHub teamwork — every member commits, uses branches & PRs
@@ -100,7 +116,7 @@ Full comparison and justification of the best model: `notebooks/11_model_compari
 - [x] GridSearchCV / hyperparameter tuning
 - [x] Evaluation metrics: MAE, RMSE, R² (and RMSLE)
 - [x] Bonus: newer models (XGBoost, LightGBM, CatBoost)
-- [ ] Bonus: simple GUI app
+- [x] Bonus: simple GUI app
 
 ##  Git Workflow
 
