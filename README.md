@@ -81,7 +81,7 @@ results/
 | 1 | CatBoost | 7 | **0.285** | **0.847** | **153.5** | **259.3** | `depth=10, learning_rate=0.2, l2_leaf_reg=5` (1,994 trees, early stopping) |
 | 2 | XGBoost | 4 | 0.297 | 0.835 | 161.9 | 271.4 | `max_depth=8, learning_rate=0.1` (200 trees, `tree_method='hist'`) |
 | 3 | LightGBM | 6 | 0.301 | 0.830 | 165.7 | 276.9 | `n_estimators=400, num_leaves=31, learning_rate=0.1, max_depth=-1` |
-| 4 | Random Forest | 4 | 0.320 | 0.808 | 176.4 | 291.7 | `max_depth=15, max_features=0.5, min_samples_leaf=5` (50 trees, `max_samples=0.2`) |
+| 4 | Random Forest | 4 | 0.319 | 0.808 | 176.3 | 291.6 | `max_depth=15, max_features=0.5, min_samples_leaf=5` (50 trees, `max_samples=0.2`) |
 | 5 | Gradient Boosting | 6 | 0.329 | 0.796 | 185.2 | 307.2 | `n_estimators=200, max_depth=3, learning_rate=0.1, subsample=1.0` |
 | 6 | SVR (RBF) | 5 | 0.340 | 0.783 | 186.4 | 306.9 | `C=10, gamma=0.005, epsilon=0.2` (trained on 30k rows) |
 | 7 | Decision Tree | 4 | 0.342 | 0.779 | 189.5 | 306.1 | `max_depth=15, min_samples_leaf=10` |

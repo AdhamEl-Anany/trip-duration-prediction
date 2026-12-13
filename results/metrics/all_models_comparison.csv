@@ -1,15 +1,15 @@
-Rank,RMSLE,model,R2 (log),MAE (s),RMSE (s),source_file
-1,0.2853,CatBoost,0.8469,153.5346,259.2877,catboost.csv
-2,0.2965,XGBoost,0.8345,161.9,271.4,tree_based_models.csv
-3,0.30059492333681886,LightGBM,0.8299812517123206,165.6735336295462,276.89879436230535,ensemble_models.csv
-4,0.3196,Random Forest,0.8078,176.4,291.7,tree_based_models.csv
-5,0.32920796846855205,Gradient Boosting,0.7960732449176665,185.21491444434884,307.17066882907466,ensemble_models.csv
-6,0.34,SVR,0.7825,186.4328,306.9043,knn_svr.csv
-7,0.3424,Decision Tree,0.7794,189.5,306.1,tree_based_models.csv
-8,0.3654,Polynomial Regression,0.7487,203.6517,632.506,polynomial_regression.csv
-9,0.366,Ridge,0.748,203.0584,376.2154,ridge_lasso.csv
-10,0.3708,KNN,0.7413,204.6044,330.1579,knn_svr.csv
-11,0.3733,Lasso,0.7378,211.6804,1479.8529,ridge_lasso.csv
-12,0.405937138347821,AdaBoost,0.689936173120288,239.26007967491157,383.1962471153435,ensemble_models.csv
-13,0.4481,Linear Regression,0.6222,273.5701,459.4872,linear_regression.csv
-14,0.729,Baseline (mean),-0.0,442.6257,679.4945,linear_regression.csv
+Rank,model,RMSLE,R2 (log),MAE (s),RMSE (s),source_file
+1,CatBoost,0.2853,0.8469,153.5,259.3,catboost.csv
+2,XGBoost,0.2965,0.8345,161.9,271.4,tree_based_models.csv
+3,LightGBM,0.3006,0.83,165.7,276.9,ensemble_models.csv
+4,Random Forest,0.3193,0.8081,176.3,291.6,tree_based_models.csv
+5,Gradient Boosting,0.3292,0.7961,185.2,307.2,ensemble_models.csv
+6,SVR,0.34,0.7825,186.4,306.9,knn_svr.csv
+7,Decision Tree,0.3424,0.7794,189.5,306.1,tree_based_models.csv
+8,Polynomial Regression,0.3654,0.7487,203.7,632.5,polynomial_regression.csv
+9,Ridge,0.366,0.748,203.1,376.2,ridge_lasso.csv
+10,KNN,0.3708,0.7413,204.6,330.2,knn_svr.csv
+11,Lasso,0.3733,0.7378,211.7,1479.9,ridge_lasso.csv
+12,AdaBoost,0.4059,0.6899,239.3,383.2,ensemble_models.csv
+13,Linear Regression,0.4481,0.6222,273.6,459.5,linear_regression.csv
+14,Baseline (mean),0.729,-0.0,442.6,679.5,linear_regression.csv
