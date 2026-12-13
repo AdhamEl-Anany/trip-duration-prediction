@@ -226,7 +226,7 @@
     if (!b) return;
     [...$('chart-mode').children].forEach((x) => x.classList.toggle('on', x === b));
     state.chart = b.dataset.v;
-    if (state.last) drawChart(state.last);
+    if (state.last) { drawChart(state.last); keepRouteInView(); }
   });
 
   function setSegmented(id, value) {
@@ -357,9 +357,18 @@
 
     drawRoute(r, first);
     drawChart(r);
+    keepRouteInView();
     addLog(r);
     $('share').disabled = false;
     if (first && window.matchMedia('(max-width: 820px)').matches) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // the result panel can change height (chart notes, tags); keep the whole route visible
+  function keepRouteInView() {
+    map.invalidateSize();
+    if (routeLine && !map.getBounds().pad(-0.05).contains(routeLine.getBounds())) {
+      map.fitBounds(routeLine.getBounds(), { padding: [50, 50], maxZoom: 14 });
+    }
   }
 
   function drawRoute(r, fit) {
@@ -430,7 +439,7 @@
   let resizeTimer = null;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { if (state.last) drawChart(state.last); }, 150);
+    resizeTimer = setTimeout(() => { if (state.last) { drawChart(state.last); keepRouteInView(); } }, 150);
   });
 
   // ---------------------------------------------------------------- recent log
