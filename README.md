@@ -109,7 +109,7 @@ python app/app.py          # then open http://127.0.0.1:5000
 
 ##  Grading Checklist
 
-- [ ] GitHub teamwork — every member commits, uses branches & PRs
+- [x] GitHub teamwork — every member commits, uses branches & PRs
 - [x] Large, real-world, messy dataset
 - [x] Cleaning: missing values, duplicates, outliers, imbalance, encoding, scaling
 - [x] Train all studied regression models + justify best model
