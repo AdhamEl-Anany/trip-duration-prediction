@@ -92,7 +92,8 @@
 
   function updateHint() {
     const h = $('map-hint');
-    if (!state.pickup) h.textContent = 'Click the map to set the pickup point.';
+    if (!state.ready && state.pickup && state.dropoff) h.textContent = 'Loading the model, the estimate will appear in a moment.';
+    else if (!state.pickup) h.textContent = 'Click the map to set the pickup point.';
     else if (!state.dropoff) h.textContent = 'Now click the map to set the drop-off point.';
     else h.textContent = 'Drag A or B to adjust. Clicking the map moves the drop-off.';
     $('go').disabled = !(state.pickup && state.dropoff && state.ready);
@@ -225,17 +226,21 @@
   setInterval(() => { if (state.mode === 'now' && state.last) predict(); }, 60000);
 
   // ---------------------------------------------------------------- render
+  let meterRun = 0;
   function animateMeter(to) {
-    const from = state.shownSeconds, t0 = performance.now(), dur = 600;
+    const from = state.shownSeconds, t0 = performance.now(), dur = 600, run = ++meterRun;
     const el = $('meter');
+    const show = (v) => { const [txt, unit] = meterParts(v); el.innerHTML = `${txt}<span class="u">${unit}</span>`; };
     function step(t) {
+      if (run !== meterRun) return;
       const k = Math.min(1, (t - t0) / dur);
-      const v = from + (to - from) * (1 - Math.pow(1 - k, 3));
-      const [txt, unit] = meterParts(v);
-      el.innerHTML = `${txt}<span class="u">${unit}</span>`;
-      if (k < 1) requestAnimationFrame(step); else state.shownSeconds = to;
+      show(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(step);
     }
+    state.shownSeconds = to;
     requestAnimationFrame(step);
+    // final value even when the browser pauses animations (background tab)
+    setTimeout(() => { if (run === meterRun) show(to); }, dur + 50);
   }
 
   function render(r) {
@@ -355,7 +360,8 @@
   }
 
   // ---------------------------------------------------------------- model info
-  const loadInfo = window.TripEngine ? window.TripEngine.load() : fetch('/api/info').then((r) => r.json());
+  const onProgress = (k) => { $('status-text').textContent = `Loading model ${Math.min(99, Math.round(k * 100))}%`; };
+  const loadInfo = window.TripEngine ? window.TripEngine.load('model/', onProgress) : fetch('/api/info').then((r) => r.json());
   loadInfo.then((i) => {
     const rows = [
       ['Algorithm', 'CatBoost'],
@@ -378,6 +384,7 @@
     $('status-dot').className = 'dot ok';
     $('status-text').textContent = `Model ready · RMSLE ${i.metrics.RMSLE.toFixed(3)}`;
     updateHint();
+    schedulePredict();                            // places picked while the model was loading
   }).catch(() => {
     $('status-dot').className = 'dot err';
     $('status-text').textContent = 'Model not available';

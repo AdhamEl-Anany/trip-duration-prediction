@@ -37,12 +37,36 @@
   let T = null;        // trees
   let R = null;        // route table (column -> Float32Array view)
 
-  async function load(base = 'model/') {
-    const [meta, trees, routes] = await Promise.all([
-      fetch(base + 'meta.json').then((r) => r.json()),
-      fetch(base + 'trees.bin').then((r) => r.arrayBuffer()),
-      fetch(base + 'routes.bin').then((r) => r.arrayBuffer()),
-    ]);
+  // download binary files while reporting the total progress (0..1)
+  async function fetchAll(urls, onProgress) {
+    const got = urls.map(() => 0), total = urls.map(() => 0);
+    const report = () => {
+      const t = total.reduce((a, b) => a + b, 0);
+      if (onProgress && t) onProgress(got.reduce((a, b) => a + b, 0) / t);
+    };
+    return Promise.all(urls.map(async (url, i) => {
+      const r = await fetch(url);
+      if (!r.ok || !r.body) return r.arrayBuffer();
+      total[i] = Number(r.headers.get('content-length')) || 0;
+      const reader = r.body.getReader();
+      const parts = [];
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value);
+        got[i] += value.length;
+        report();
+      }
+      const buf = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+      let o = 0;
+      for (const p of parts) { buf.set(p, o); o += p.length; }
+      return buf.buffer;
+    }));
+  }
+
+  async function load(base = 'model/', onProgress = null) {
+    const meta = await fetch(base + 'meta.json').then((r) => r.json());
+    const [trees, routes] = await fetchAll([base + 'trees.bin', base + 'routes.bin'], onProgress);
     M = meta;
     const n = meta.tree_count * meta.depth;
     T = {
