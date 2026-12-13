@@ -215,6 +215,10 @@
     const day = new Date(when); day.setHours(0, 0, 0, 0);
     const times = [when];
     for (let h = 0; h < 24; h++) { const t = new Date(day); t.setHours(h, when.getMinutes()); times.push(t); }
+    const monday = new Date(day); monday.setDate(day.getDate() - (day.getDay() + 6) % 7);
+    for (let d = 0; d < 7; d++) {                        // same time of day, Monday .. Sunday of that week
+      const t = new Date(monday); t.setDate(monday.getDate() + d); t.setHours(when.getHours(), when.getMinutes()); times.push(t);
+    }
     const rows = times.map((t) => addFeatures(Object.assign({}, base), t));
     const secs = rows.map((r) => Math.expm1(applyTrees(M.features.map((f) => r[f]))));
 
@@ -232,7 +236,9 @@
       avg_speed_kmh: main > 0 ? roadKm / (main / 3600) : null,
       route_source: route ? 'osrm' : 'estimated',
       geometry: route ? route.geometry : null,
-      by_hour: secs.slice(1),
+      by_hour: secs.slice(1, 25),
+      by_day: secs.slice(25, 32),
+      weekday: (when.getDay() + 6) % 7,
       traffic_signals: est.nTrafficSignals,
       airport: !!rows[0].is_airport_trip,
       rush_hour: !!rows[0].is_rush_hour,
@@ -242,7 +248,7 @@
   function info() {
     return {
       metrics: M.metrics, best_params: M.best_params, error_band: M.error_band,
-      train_period: M.train_period, n_features: M.features.length,
+      train_period: M.train_period, n_features: M.features.length, leaderboard: M.leaderboard || [],
     };
   }
 

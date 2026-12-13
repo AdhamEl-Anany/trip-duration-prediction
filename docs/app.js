@@ -33,8 +33,15 @@
     pickup: null, dropoff: null,
     pickupName: null, dropoffName: null,
     mode: 'now', weather: 'clear', vendor: 1, pax: 1,
-    last: null, shownSeconds: 0, busy: false, ready: false,
+    last: null, shownSeconds: 0, busy: false, ready: false, chart: 'hour',
   };
+  const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const DAYS_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const EXAMPLES = [
+    ['Times Square', 'JFK Airport', 'Tue 17:30', 1, 17, 30, 'clear'],
+    ['Wall Street', 'Yankee Stadium', 'Sat 23:00', 5, 23, 0, 'snow'],
+    ['LaGuardia Airport', 'Downtown Brooklyn', 'Mon 08:15', 0, 8, 15, 'rain'],
+  ];
 
   // ---------------------------------------------------------------- formatting
   const pad = (n) => String(n).padStart(2, '0');
@@ -99,6 +106,70 @@
     $('go').disabled = !(state.pickup && state.dropoff && state.ready);
   }
 
+  // ---------------------------------------------------------------- shareable link
+  const placeAt = (p) => PLACES.find(([, la, lo]) => Math.abs(la - p[0]) < 1e-4 && Math.abs(lo - p[1]) < 1e-4);
+  function tripLink() {
+    const q = new URLSearchParams();
+    q.set('from', state.pickup.map((v) => v.toFixed(5)).join(','));
+    q.set('to', state.dropoff.map((v) => v.toFixed(5)).join(','));
+    if (state.mode === 'later' && $('when').value) q.set('when', $('when').value);
+    if (state.weather !== 'clear') q.set('weather', state.weather);
+    if (state.pax !== 1) q.set('pax', state.pax);
+    if (state.vendor !== 1) q.set('vendor', state.vendor + 1);
+    return `${location.origin}${location.pathname}?${q}`;
+  }
+  $('share').addEventListener('click', async () => {
+    const url = tripLink();
+    history.replaceState(null, '', url);
+    try { await navigator.clipboard.writeText(url); $('share').textContent = 'Link copied'; } catch (e) { $('share').textContent = 'Link is in the address bar'; }
+    $('share').classList.add('done');
+    setTimeout(() => { $('share').textContent = 'Copy link to this trip'; $('share').classList.remove('done'); }, 2000);
+  });
+  function readLink() {
+    const q = new URLSearchParams(location.search);
+    const pt = (k) => {
+      const v = (q.get(k) || '').split(',').map(Number);
+      return v.length === 2 && v.every(Number.isFinite) ? v : null;
+    };
+    const a = pt('from'), b = pt('to');
+    if (!a || !b) return;
+    setStop('pickup', a, (placeAt(a) || [])[0]);
+    setStop('dropoff', b, (placeAt(b) || [])[0]);
+    const when = q.get('when');
+    if (when && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(when)) {
+      state.mode = 'later'; setSegmented('time-mode', 'later'); $('when').value = when; onModeChange();
+    }
+    const w = q.get('weather');
+    if (['clear', 'rain', 'snow'].includes(w)) { state.weather = w; setSegmented('weather', w); }
+    const pax = Number(q.get('pax'));
+    if (pax >= 1 && pax <= 6) setPax(pax);
+    const vendor = Number(q.get('vendor'));
+    if (vendor === 1 || vendor === 2) { state.vendor = vendor - 1; setSegmented('vendor', state.vendor); }
+    map.fitBounds([a, b], { padding: [60, 60], maxZoom: 14 });
+  }
+
+  // ---------------------------------------------------------------- example trips
+  function nextDate(dow, h, m) {                    // next given weekday (0 = Monday) at h:m
+    const d = new Date();
+    d.setDate(d.getDate() + (((dow - (d.getDay() + 6) % 7) + 7) % 7 || 7));
+    d.setHours(h, m, 0, 0);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${hhmm(d)}`;
+  }
+  $('examples').replaceChildren(...EXAMPLES.map(([a, b, label, dow, h, m, w]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerHTML = `${a} → ${b}<span>${label} · ${w}</span>`;
+    btn.addEventListener('click', () => {
+      const pa = PLACES.find(([n]) => n === a), pb = PLACES.find(([n]) => n === b);
+      setStop('pickup', [pa[1], pa[2]], a);
+      setStop('dropoff', [pb[1], pb[2]], b);
+      state.mode = 'later'; setSegmented('time-mode', 'later'); $('when').value = nextDate(dow, h, m); onModeChange();
+      state.weather = w; setSegmented('weather', w);
+      schedulePredict();
+    });
+    return btn;
+  }));
+
   map.on('click', (e) => {
     const p = [e.latlng.lat, e.latlng.lng];
     if (!state.pickup) setStop('pickup', p);
@@ -149,6 +220,18 @@
   segmented('time-mode', 'mode');
   segmented('weather', 'weather');
   segmented('vendor', 'vendor', Number);
+
+  $('chart-mode').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    [...$('chart-mode').children].forEach((x) => x.classList.toggle('on', x === b));
+    state.chart = b.dataset.v;
+    if (state.last) drawChart(state.last);
+  });
+
+  function setSegmented(id, value) {
+    [...$(id).children].forEach((x) => x.classList.toggle('on', x.dataset.v === String(value)));
+  }
 
   function onModeChange() {
     const later = state.mode === 'later';
@@ -275,6 +358,8 @@
     drawRoute(r, first);
     drawChart(r);
     addLog(r);
+    $('share').disabled = false;
+    if (first && window.matchMedia('(max-width: 820px)').matches) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function drawRoute(r, fit) {
@@ -292,11 +377,14 @@
   }
 
   function drawChart(r) {
-    const vals = r.by_hour;
-    const W = 960, H = 120, top = 16, bottom = 18, left = 34;
+    const byDay = state.chart === 'day';
+    const vals = byDay ? r.by_day : r.by_hour;
+    const n = vals.length;
+    const W = Math.max(280, $('chart').clientWidth || 960), H = 120, top = 16, bottom = 18, left = 34;
     const max = Math.max(...vals) * 1.12;
-    const bw = (W - left) / 24;
-    const nowHour = parseLocal(r.pickup_time).getHours();
+    const bw = (W - left) / n;
+    const narrow = bw < 22;
+    const now = byDay ? r.weekday : parseLocal(r.pickup_time).getHours();
     const best = vals.indexOf(Math.min(...vals));
     const y = (v) => top + (H - top - bottom) * (1 - v / max);
     const ns = 'http://www.w3.org/2000/svg';
@@ -310,29 +398,40 @@
       svg.appendChild(el);
       return el;
     };
+    const name = (i) => (byDay ? DAYS[i] : `${pad(i)}:00`);
     // grid lines in minutes
     const stepMin = max / 60 > 60 ? 30 : max / 60 > 25 ? 10 : 5;
     for (let m = stepMin; m * 60 < max; m += stepMin) {
       add('line', { x1: left, x2: W, y1: y(m * 60), y2: y(m * 60), class: 'grid' });
       add('text', { x: left - 6, y: y(m * 60) + 3, 'text-anchor': 'end', class: 'axis' }, `${m}m`);
     }
-    vals.forEach((v, h) => {
-      const x = left + h * bw + 2;
-      const cls = h === nowHour ? 'bar now' : h === best ? 'bar best' : 'bar';
-      add('rect', { x, y: y(v), width: bw - 4, height: H - bottom - y(v), class: cls });
-      const hit = add('rect', { x: left + h * bw, y: top, width: bw, height: H - top - bottom, class: 'hit' });
+    const gap = byDay ? Math.min(14, bw * 0.25) : Math.min(4, bw * 0.2);
+    vals.forEach((v, i) => {
+      const x = left + i * bw + gap / 2;
+      const cls = i === now ? 'bar now' : i === best ? 'bar best' : 'bar';
+      add('rect', { x, y: y(v), width: bw - gap, height: H - bottom - y(v), class: cls });
+      const hit = add('rect', { x: left + i * bw, y: top, width: bw, height: H - top - bottom, class: 'hit' });
       const t = document.createElementNS(ns, 'title');
-      t.textContent = `${pad(h)}:00  ${minutes(v)}`;
+      t.textContent = `${byDay ? DAYS_LONG[i] : name(i)}  ${minutes(v)}`;
       hit.appendChild(t);
-      if (h % 3 === 0) add('text', { x: x + (bw - 4) / 2, y: H - 4, 'text-anchor': 'middle', class: 'axis' }, pad(h));
-      if (h === nowHour || h === best) add('text', { x: x + (bw - 4) / 2, y: y(v) - 4, 'text-anchor': 'middle', class: 'val' }, Math.round(v / 60));
+      if (byDay || i % (narrow ? 6 : 3) === 0) add('text', { x: x + (bw - gap) / 2, y: H - 4, 'text-anchor': 'middle', class: 'axis' }, byDay ? DAYS[i] : pad(i));
+      if (byDay || i === now || i === best) add('text', { x: x + (bw - gap) / 2, y: y(v) - 4, 'text-anchor': 'middle', class: 'val' }, Math.round(v / 60));
     });
     $('chart').replaceChildren(svg);
-    const saved = vals[nowHour] - vals[best];
-    $('best-hour').innerHTML = best === nowHour
-      ? 'You are leaving at the <b>fastest</b> hour of the day'
-      : `Fastest at <b>${pad(best)}:00</b> (${minutes(vals[best])}), ${minutes(Math.max(saved, 0))} quicker`;
+    const t = parseLocal(r.pickup_time);
+    $('chart-title').textContent = byDay ? `Same trip at ${hhmm(t)}, every day of the week` : 'Same trip, every hour of the day';
+    const saved = vals[now] - vals[best];
+    const what = byDay ? 'day of the week' : 'hour of the day';
+    $('best-hour').innerHTML = best === now
+      ? `You are leaving at the <b>fastest</b> ${what}`
+      : `Fastest ${byDay ? 'on' : 'at'} <b>${byDay ? DAYS_LONG[best] : name(best)}</b> (${minutes(vals[best])}), ${minutes(Math.max(saved, 0))} quicker`;
   }
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (state.last) drawChart(state.last); }, 150);
+  });
 
   // ---------------------------------------------------------------- recent log
   const log = [];
@@ -373,12 +472,22 @@
       ['Test RMSLE', i.metrics.RMSLE.toFixed(3)],
       ['Test R² (log)', i.metrics['R2 (log)'].toFixed(3)],
       ['Test MAE', `${Math.round(i.metrics['MAE (s)'])} s`],
-      ['Trained on', `${i.train_period[0]} to ${i.train_period[1]}`],
+      ['Trained on', `${i.train_period[0].slice(0, 7)} to ${i.train_period[1].slice(0, 7)}`],
     ];
     $('model-info').replaceChildren(...rows.flatMap(([k, v]) => {
       const dt = document.createElement('dt'); dt.textContent = k;
       const dd = document.createElement('dd'); dd.textContent = v;
       return [dt, dd];
+    }));
+    const board = i.leaderboard || [];
+    const worst = Math.max(...board.map((m) => m.rmsle), 0.5);
+    $('board').replaceChildren(...board.map((m, k) => {
+      const li = document.createElement('li');
+      if (m.model === 'CatBoost') li.className = 'top';
+      li.title = `R² ${m.r2.toFixed(3)} · MAE ${Math.round(m.mae)} s`;
+      li.innerHTML = `<span class="r">${k + 1}</span><span class="n"></span><span class="b"><i style="width:${(m.rmsle / worst * 100).toFixed(1)}%"></i></span><span class="v">${m.rmsle.toFixed(3)}</span>`;
+      li.querySelector('.n').textContent = m.model;
+      return li;
     }));
     state.ready = true;
     $('status-dot').className = 'dot ok';
@@ -390,5 +499,6 @@
     $('status-text').textContent = 'Model not available';
   });
 
+  readLink();
   updateHint();
 })();

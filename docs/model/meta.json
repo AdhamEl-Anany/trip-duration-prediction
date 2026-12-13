@@ -205,5 +205,85 @@
  "train_period": [
   "2016-01-01",
   "2016-06-30"
+ ],
+ "leaderboard": [
+  {
+   "model": "CatBoost",
+   "rmsle": 0.2853,
+   "r2": 0.8469,
+   "mae": 153.5
+  },
+  {
+   "model": "XGBoost",
+   "rmsle": 0.2965,
+   "r2": 0.8345,
+   "mae": 161.9
+  },
+  {
+   "model": "LightGBM",
+   "rmsle": 0.3006,
+   "r2": 0.83,
+   "mae": 165.7
+  },
+  {
+   "model": "Random Forest",
+   "rmsle": 0.3193,
+   "r2": 0.8081,
+   "mae": 176.3
+  },
+  {
+   "model": "Gradient Boosting",
+   "rmsle": 0.3292,
+   "r2": 0.7961,
+   "mae": 185.2
+  },
+  {
+   "model": "SVR",
+   "rmsle": 0.34,
+   "r2": 0.7825,
+   "mae": 186.4
+  },
+  {
+   "model": "Decision Tree",
+   "rmsle": 0.3424,
+   "r2": 0.7794,
+   "mae": 189.5
+  },
+  {
+   "model": "Polynomial Regression",
+   "rmsle": 0.3654,
+   "r2": 0.7487,
+   "mae": 203.7
+  },
+  {
+   "model": "Ridge",
+   "rmsle": 0.366,
+   "r2": 0.748,
+   "mae": 203.1
+  },
+  {
+   "model": "KNN",
+   "rmsle": 0.3708,
+   "r2": 0.7413,
+   "mae": 204.6
+  },
+  {
+   "model": "Lasso",
+   "rmsle": 0.3733,
+   "r2": 0.7378,
+   "mae": 211.7
+  },
+  {
+   "model": "AdaBoost",
+   "rmsle": 0.4059,
+   "r2": 0.6899,
+   "mae": 239.3
+  },
+  {
+   "model": "Linear Regression",
+   "rmsle": 0.4481,
+   "r2": 0.6222,
+   "mae": 273.6
+  }
  ]
 }

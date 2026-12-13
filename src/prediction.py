@@ -27,6 +27,7 @@ from src.feature_engineering import add_features, haversine_km
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_MODEL = os.path.join(ROOT, 'models', 'best_pipeline.joblib')
+COMPARISON_CSV = os.path.join(ROOT, 'results', 'metrics', 'all_models_comparison.csv')
 OSRM_URL = 'https://router.project-osrm.org/route/v1/driving/{lon1},{lat1};{lon2},{lat2}?overview=full&geometries=geojson'
 
 # NYC area served by the training data
@@ -41,6 +42,16 @@ DST_COUNTY = ['dstCounty_2.0', 'dstCounty_3.0', 'dstCounty_4.0', 'dstCounty_5.0'
 
 def in_service_area(lat, lon):
     return LAT_RANGE[0] <= lat <= LAT_RANGE[1] and LON_RANGE[0] <= lon <= LON_RANGE[1]
+
+
+def load_leaderboard(path=COMPARISON_CSV):
+    """Test-set results of all models (notebook 11), best first. Empty list if the file is missing."""
+    if not os.path.exists(path):
+        return []
+    df = pd.read_csv(path).sort_values('RMSLE')
+    df = df[~df['model'].str.startswith('Baseline')]
+    return [{'model': r['model'], 'rmsle': round(float(r['RMSLE']), 4), 'r2': round(float(r['R2 (log)']), 4),
+             'mae': round(float(r['MAE (s)']), 1)} for _, r in df.iterrows()]
 
 
 def fetch_osrm_route(pickup, dropoff, timeout=4):
@@ -131,9 +142,12 @@ class TripPredictor:
         when = pd.Timestamp(when) if when is not None else pd.Timestamp.now().floor('min')
         route = fetch_osrm_route(pickup, dropoff) if live_route else None
 
-        # the chosen time + the same trip at every hour of that day (for the "best time" chart)
+        # the chosen time + the same trip at every hour of that day + on every day of that week
         day = when.normalize()
-        times = [when] + [day + pd.Timedelta(hours=h, minutes=when.minute) for h in range(24)]
+        monday = day - pd.Timedelta(days=day.dayofweek)
+        times = ([when]
+                 + [day + pd.Timedelta(hours=h, minutes=when.minute) for h in range(24)]
+                 + [monday + pd.Timedelta(days=d, hours=when.hour, minutes=when.minute) for d in range(7)])
         X, est = self.build_rows(pickup, dropoff, times, passengers, vendor_id, weather, route)
         secs = np.expm1(self.model.predict(X))
 
@@ -152,7 +166,9 @@ class TripPredictor:
             'avg_speed_kmh': road_km / (main / 3600) if main > 0 else None,
             'route_source': 'osrm' if route else 'estimated',
             'geometry': route['geometry'] if route else None,
-            'by_hour': [float(s) for s in secs[1:]],
+            'by_hour': [float(s) for s in secs[1:25]],
+            'by_day': [float(s) for s in secs[25:32]],             # Monday .. Sunday, same time of day
+            'weekday': int(when.dayofweek),
             'traffic_signals': est['nTrafficSignals'],
             'airport': bool(X['is_airport_trip'].iloc[0]),
             'rush_hour': bool(X['is_rush_hour'].iloc[0]),
@@ -161,4 +177,4 @@ class TripPredictor:
     def info(self):
         return {'metrics': self.metrics, 'best_params': self.best_params,
                 'error_band': self.error_band, 'train_period': self.train_period,
-                'n_features': len(self.features)}
+                'n_features': len(self.features), 'leaderboard': load_leaderboard()}
