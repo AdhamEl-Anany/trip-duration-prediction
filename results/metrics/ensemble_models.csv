@@ -1,0 +1,4 @@
+model,RMSLE,R2 (log),MAE (s),RMSE (s),fit_time_s,best_params
+AdaBoost,0.405937138347821,0.689936173120288,239.26007967491157,383.1962471153435,887.63,"{'model__estimator__max_depth': 3, 'model__learning_rate': 0.1, 'model__n_estimators': 50}"
+Gradient Boosting,0.32920796846855205,0.7960732449176665,185.21491444434884,307.17066882907466,2515.95,"{'model__learning_rate': 0.1, 'model__max_depth': 3, 'model__n_estimators': 200, 'model__subsample': 1.0}"
+LightGBM,0.30059492333681886,0.8299812517123206,165.6735336295462,276.89879436230535,25.91,"{'model__learning_rate': 0.1, 'model__max_depth': -1, 'model__n_estimators': 400, 'model__num_leaves': 31}"
