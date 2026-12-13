@@ -4,3 +4,4 @@ scikit-learn>=1.5
 catboost>=1.2
 joblib>=1.4
 flask>=3.0
+gunicorn>=22.0
