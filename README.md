@@ -70,31 +70,36 @@ results/
 - **Split:** `train_test_split(X, y, test_size=0.2, random_state=42)` on the full data, so every model has the same test set.
 - **Target:** `trip_duration_log` (= `log1p(trip_duration)`), so RMSE on this scale = RMSLE. Save metrics to `results/metrics/<model>.csv` with columns `model, RMSLE, R2 (log), MAE (s), RMSE (s)`.
 
-##  Results so far (same test set: 289,449 trips)
+##  Results — all 13 models (same test set: 289,449 trips)
 
 | # | Model | Person | RMSLE ↓ | R² (log) ↑ | MAE (s) ↓ | RMSE (s) ↓ | Best params (GridSearchCV) |
 |---|---|---|---|---|---|---|---|
 | 1 | CatBoost | 7 | **0.285** | **0.847** | **153.5** | **259.3** | `depth=10, learning_rate=0.2, l2_leaf_reg=5` (1,994 trees, early stopping) |
 | 2 | XGBoost | 4 | 0.297 | 0.835 | 161.9 | 271.4 | `max_depth=8, learning_rate=0.1` (200 trees, `tree_method='hist'`) |
-| 3 | Random Forest | 4 | 0.320 | 0.808 | 176.4 | 291.7 | `max_depth=15, max_features=0.5, min_samples_leaf=5` (50 trees, `max_samples=0.2`) |
-| 4 | SVR (RBF) | 5 | 0.340 | 0.783 | 186.4 | 306.9 | `C=10, gamma=0.005, epsilon=0.2` (trained on 30k rows) |
-| 5 | Decision Tree | 4 | 0.342 | 0.779 | 189.5 | 306.1 | `max_depth=15, min_samples_leaf=10` |
-| 6 | Polynomial Regression | 2 | 0.365 | 0.749 | 203.7 | 632.5 | `degree=3, interaction_only=False` (on 8 key features) |
-| 7 | Ridge | 3 | 0.366 | 0.748 | 203.1 | 376.2 | `alpha=0.1, degree=3` |
-| 8 | KNN | 5 | 0.371 | 0.741 | 204.6 | 330.2 | `n_neighbors=20, weights='distance', p=1` (trained on 100k rows) |
-| 9 | Lasso | 3 | 0.373 | 0.738 | 211.7 | 1479.9 | `alpha=0.001, degree=3` (keeps 87 of 215 inputs) |
-| 10 | Linear Regression | 1 | 0.448 | 0.622 | 273.6 | 459.5 | `fit_intercept=True, positive=False` |
+| 3 | LightGBM | 6 | 0.301 | 0.830 | 165.7 | 276.9 | `n_estimators=400, num_leaves=31, learning_rate=0.1, max_depth=-1` |
+| 4 | Random Forest | 4 | 0.320 | 0.808 | 176.4 | 291.7 | `max_depth=15, max_features=0.5, min_samples_leaf=5` (50 trees, `max_samples=0.2`) |
+| 5 | Gradient Boosting | 6 | 0.329 | 0.796 | 185.2 | 307.2 | `n_estimators=200, max_depth=3, learning_rate=0.1, subsample=1.0` |
+| 6 | SVR (RBF) | 5 | 0.340 | 0.783 | 186.4 | 306.9 | `C=10, gamma=0.005, epsilon=0.2` (trained on 30k rows) |
+| 7 | Decision Tree | 4 | 0.342 | 0.779 | 189.5 | 306.1 | `max_depth=15, min_samples_leaf=10` |
+| 8 | Polynomial Regression | 2 | 0.365 | 0.749 | 203.7 | 632.5 | `degree=3, interaction_only=False` (on 8 key features) |
+| 9 | Ridge | 3 | 0.366 | 0.748 | 203.1 | 376.2 | `alpha=0.1, degree=3` |
+| 10 | KNN | 5 | 0.371 | 0.741 | 204.6 | 330.2 | `n_neighbors=20, weights='distance', p=1` (trained on 100k rows) |
+| 11 | Lasso | 3 | 0.373 | 0.738 | 211.7 | 1479.9 | `alpha=0.001, degree=3` (keeps 87 of 215 inputs) |
+| 12 | AdaBoost | 6 | 0.406 | 0.690 | 239.3 | 383.2 | `n_estimators=50, learning_rate=0.1, base tree max_depth=3` |
+| 13 | Linear Regression | 1 | 0.448 | 0.622 | 273.6 | 459.5 | `fit_intercept=True, positive=False` |
 | — | Baseline (mean) | 1 | 0.729 | 0.000 | 442.6 | 679.5 | — |
+
+Full comparison and justification of the best model: `notebooks/11_model_comparison.ipynb` (CatBoost is best on all four metrics).
 
 ##  Grading Checklist
 
 - [ ] GitHub teamwork — every member commits, uses branches & PRs
 - [x] Large, real-world, messy dataset
 - [x] Cleaning: missing values, duplicates, outliers, imbalance, encoding, scaling
-- [ ] Train all studied regression models + justify best model
-- [ ] GridSearchCV / hyperparameter tuning
-- [ ] Evaluation metrics: MAE, RMSE, R² (and RMSLE)
-- [ ] Bonus: newer models (XGBoost, LightGBM, CatBoost)
+- [x] Train all studied regression models + justify best model
+- [x] GridSearchCV / hyperparameter tuning
+- [x] Evaluation metrics: MAE, RMSE, R² (and RMSLE)
+- [x] Bonus: newer models (XGBoost, LightGBM, CatBoost)
 - [ ] Bonus: simple GUI app
 
 ##  Git Workflow
