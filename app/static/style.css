@@ -291,7 +291,18 @@ input[type=datetime-local] { margin-top: 10px; font-family: var(--mono); }
   .stats > div:nth-child(3) { border-right: 0; }
 }
 @media (max-width: 820px) {
-  body { overflow: auto; }
+  body { overflow: auto; display: block; }
+  .topbar { position: sticky; top: 0; z-index: 1000; padding: 0 14px; }
+  .brand-sub, #status-text { display: none; }
+  .topbar-right { gap: 12px; }
+  .stage { display: block; }
+  .result { padding: 16px; }
+  .result-top { flex-wrap: wrap; }
+  .arrive { text-align: left; }
+  .tags { justify-content: flex-start; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stats > div:nth-child(3) { border-right: 1px solid var(--line); }
+  .stats > div:nth-child(2n) { border-right: 0; }
   .layout { display: block; }
   .controls { border-right: 0; }
   #map { height: 360px; }

@@ -196,18 +196,23 @@
     btn.textContent = 'Estimating';
     $('error').textContent = '';
     try {
-      const res = await fetch('/api/predict', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          pickup: state.pickup, dropoff: state.dropoff, when: whenValue(),
-          passengers: state.pax, vendor: state.vendor, weather: state.weather,
-          live_route: $('live-route').checked,
-        }),
-      });
-      const data = await res.json();
-      if (my !== seq) return;                     // a newer request is on its way
-      if (!res.ok) throw new Error(data.error || 'Request failed');
+      const payload = {
+        pickup: state.pickup, dropoff: state.dropoff, when: whenValue(),
+        passengers: state.pax, vendor: state.vendor, weather: state.weather,
+        live_route: $('live-route').checked,
+      };
+      let data;
+      if (window.TripEngine) {                    // static site: the model runs in the browser
+        data = await window.TripEngine.predict(payload);
+        if (my !== seq) return;
+      } else {                                    // Flask app: the model runs on the server
+        const res = await fetch('/api/predict', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+        });
+        data = await res.json();
+        if (my !== seq) return;                   // a newer request is on its way
+        if (!res.ok) throw new Error(data.error || 'Request failed');
+      }
       render(data);
     } catch (err) {
       if (my === seq) $('error').textContent = err.message;
@@ -350,7 +355,8 @@
   }
 
   // ---------------------------------------------------------------- model info
-  fetch('/api/info').then((r) => r.json()).then((i) => {
+  const loadInfo = window.TripEngine ? window.TripEngine.load() : fetch('/api/info').then((r) => r.json());
+  loadInfo.then((i) => {
     const rows = [
       ['Algorithm', 'CatBoost'],
       ['Trees', i.best_params.iterations.toLocaleString()],
