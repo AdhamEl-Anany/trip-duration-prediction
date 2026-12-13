@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NYC Trip Time</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">NYC</span>
+      <span class="brand-name">Trip Time</span>
+      <span class="brand-sub">Taxi trip duration estimator</span>
+    </div>
+    <div class="topbar-right">
+      <div class="status"><span class="dot" id="status-dot"></span><span id="status-text">Loading model</span></div>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ====================================================== controls -->
+    <aside class="panel controls">
+      <section class="block">
+        <h2><span class="num">01</span>Route</h2>
+        <p class="hint" id="map-hint">Click the map to set the pickup point.</p>
+
+        <div class="stop">
+          <span class="stop-tag a">A</span>
+          <div class="stop-body">
+            <label for="pickup-select">Pickup</label>
+            <select id="pickup-select"></select>
+            <div class="coords" id="pickup-coords">not set</div>
+          </div>
+        </div>
+
+        <button class="swap" id="swap" title="Swap pickup and drop-off" type="button">
+          <svg viewBox="0 0 16 16" width="14" height="14"><path d="M5 2v10M5 12l-3-3M5 12l3-3M11 14V4M11 4l-3 3M11 4l3 3" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+          Swap
+        </button>
+
+        <div class="stop">
+          <span class="stop-tag b">B</span>
+          <div class="stop-body">
+            <label for="dropoff-select">Drop-off</label>
+            <select id="dropoff-select"></select>
+            <div class="coords" id="dropoff-coords">not set</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2><span class="num">02</span>Departure</h2>
+        <div class="segmented" id="time-mode">
+          <button type="button" data-v="now" class="on">Leave now</button>
+          <button type="button" data-v="later">Schedule</button>
+        </div>
+        <input type="datetime-local" id="when" class="hidden">
+        <p class="hint" id="time-hint">Uses the current time and refreshes every minute.</p>
+      </section>
+
+      <section class="block">
+        <h2><span class="num">03</span>Conditions</h2>
+        <label>Weather</label>
+        <div class="segmented" id="weather">
+          <button type="button" data-v="clear" class="on">Clear</button>
+          <button type="button" data-v="rain">Rain</button>
+          <button type="button" data-v="snow">Snow</button>
+        </div>
+        <div class="row2">
+          <div>
+            <label>Passengers</label>
+            <div class="stepper">
+              <button type="button" id="pax-minus">&minus;</button>
+              <span id="pax">1</span>
+              <button type="button" id="pax-plus">+</button>
+            </div>
+          </div>
+          <div>
+            <label>Vendor</label>
+            <div class="segmented small" id="vendor">
+              <button type="button" data-v="0">1</button>
+              <button type="button" data-v="1" class="on">2</button>
+            </div>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="live-route" checked> Live road route (OSRM)</label>
+      </section>
+
+      <button class="go" id="go" type="button" disabled>Estimate trip</button>
+      <p class="error" id="error"></p>
+    </aside>
+
+    <!-- ====================================================== map + results -->
+    <section class="stage">
+      <div id="map"></div>
+
+      <div class="panel result" id="result">
+        <div class="result-empty" id="result-empty">
+          <div class="meter idle">--:--</div>
+          <p>Set a pickup and a drop-off to get an estimate.</p>
+        </div>
+
+        <div class="result-body hidden" id="result-body">
+          <div class="result-top">
+            <div>
+              <div class="kicker">Estimated trip time</div>
+              <div class="meter" id="meter">00:00</div>
+              <div class="range" id="range"></div>
+            </div>
+            <div class="arrive">
+              <div class="kicker">Arrive at</div>
+              <div class="arrive-time" id="arrive"></div>
+              <div class="tags" id="tags"></div>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div><span class="k">Road distance</span><span class="v" id="s-road"></span></div>
+            <div><span class="k">Straight line</span><span class="v" id="s-straight"></span></div>
+            <div><span class="k">Average speed</span><span class="v" id="s-speed"></span></div>
+            <div><span class="k">Empty-road time</span><span class="v" id="s-free"></span></div>
+            <div><span class="k">Traffic delay</span><span class="v" id="s-delay"></span></div>
+            <div><span class="k">Traffic signals</span><span class="v" id="s-signals"></span></div>
+          </div>
+
+          <div class="chart-head">
+            <div class="kicker">Same trip, every hour of the day</div>
+            <div class="chart-note" id="best-hour"></div>
+          </div>
+          <div class="chart" id="chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== side info -->
+    <aside class="panel side">
+      <section class="block">
+        <h2><span class="num">04</span>Recent estimates</h2>
+        <table class="log">
+          <thead><tr><th>Time</th><th>Route</th><th>ETA</th></tr></thead>
+          <tbody id="log"><tr class="empty"><td colspan="3">No trips yet</td></tr></tbody>
+        </table>
+      </section>
+
+      <section class="block">
+        <h2><span class="num">05</span>Model</h2>
+        <dl class="model" id="model-info">
+          <dt>Algorithm</dt><dd>CatBoost</dd>
+        </dl>
+        <p class="hint">Best of 13 models compared in notebook 11, on the same 289,449-trip test set.</p>
+      </section>
+
+      <section class="block">
+        <h2><span class="num">06</span>How it works</h2>
+        <ol class="how">
+          <li>Road distance and empty-road time come from a live OSRM route (or from similar past trips when offline).</li>
+          <li>Road types, signals and stops are taken from the 25 most similar trips in the training data.</li>
+          <li>Time, airport and direction features are built with the same code used in training.</li>
+          <li>CatBoost predicts the log of the duration; the range shows where 80% of real test trips fell.</li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
