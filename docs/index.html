@@ -93,6 +93,7 @@
       </section>
 
       <button class="go" id="go" type="button" disabled>Estimate trip</button>
+      <button class="share" id="share" type="button" disabled>Copy link to this trip</button>
       <p class="error" id="error"></p>
     </aside>
 
@@ -103,7 +104,10 @@
       <div class="panel result" id="result">
         <div class="result-empty" id="result-empty">
           <div class="meter idle">--:--</div>
-          <p>Set a pickup and a drop-off to get an estimate.</p>
+          <div>
+            <p>Set a pickup and a drop-off to get an estimate, or try one of these:</p>
+            <div class="examples" id="examples"></div>
+          </div>
         </div>
 
         <div class="result-body hidden" id="result-body">
@@ -130,7 +134,13 @@
           </div>
 
           <div class="chart-head">
-            <div class="kicker">Same trip, every hour of the day</div>
+            <div class="chart-title">
+              <div class="kicker" id="chart-title">Same trip, every hour of the day</div>
+              <div class="segmented tiny" id="chart-mode">
+                <button type="button" data-v="hour" class="on">By hour</button>
+                <button type="button" data-v="day">By weekday</button>
+              </div>
+            </div>
             <div class="chart-note" id="best-hour"></div>
           </div>
           <div class="chart" id="chart"></div>
@@ -153,11 +163,16 @@
         <dl class="model" id="model-info">
           <dt>Algorithm</dt><dd>CatBoost</dd>
         </dl>
-        <p class="hint">Best of 13 models compared in notebook 11, on the same 289,449-trip test set.</p>
       </section>
 
       <section class="block">
-        <h2><span class="num">06</span>How it works</h2>
+        <h2><span class="num">06</span>All models</h2>
+        <ol class="board" id="board"></ol>
+        <p class="hint">Test RMSLE (lower is better) of the 13 models compared in notebook 11, on the same 289,449-trip test set.</p>
+      </section>
+
+      <section class="block">
+        <h2><span class="num">07</span>How it works</h2>
         <ol class="how">
           <li>Road distance and empty-road time come from a live OSRM route (or from similar past trips when offline).</li>
           <li>Road types, signals and stops are taken from the 25 most similar trips in the training data.</li>

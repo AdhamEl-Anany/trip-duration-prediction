@@ -109,7 +109,9 @@ python app/app.py          # then open http://127.0.0.1:5000
 - Pick the pickup and drop-off from the list or click the map (drag the A / B markers to adjust).
 - **Leave now** uses the current time and refreshes every minute; **Schedule** predicts any date and time.
 - Weather, passengers and vendor can be changed; the estimate updates immediately.
-- Shows the trip time, usual range (80% of real test trips), arrival time, road distance, traffic delay and the same trip at every hour of the day.
+- Shows the trip time, usual range (80% of real test trips), arrival time, road distance, traffic delay, and the same trip at every hour of the day or on every day of the week.
+- Three example trips open with one click, and **Copy link to this trip** gives a link that opens the same trip (pickup, drop-off, time and conditions).
+- The side panel ranks all 13 models by test RMSLE (read from `results/metrics/all_models_comparison.csv`).
 - The road route comes live from the public OSRM server; without internet it is estimated from similar training trips.
 - The model is CatBoost, saved in `models/best_pipeline.joblib`. To rebuild it: `python src/train_best_model.py` (needs `data/processed/cleaned_taxi.csv`, about 12 minutes).
 - The website in `docs/` is built with `python src/export_web.py`: the CatBoost trees are exported to small binary files and evaluated in JavaScript (`app/static/engine.js`), giving exactly the same predictions as Python.

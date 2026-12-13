@@ -24,7 +24,7 @@ from sklearn.neighbors import KDTree
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from src.prediction import TripPredictor  # noqa: E402
+from src.prediction import TripPredictor, load_leaderboard  # noqa: E402
 
 DOCS = os.path.join(ROOT, 'docs')
 WEB_ROUTE_ROWS = 60_000
@@ -69,6 +69,7 @@ def main():
         'weather_presets': p.weather_presets,
         'error_band': p.error_band, 'metrics': p.metrics,
         'best_params': p.best_params, 'train_period': list(p.train_period),
+        'leaderboard': load_leaderboard(),
     }
     json.dump(meta, open(os.path.join(out, 'meta.json'), 'w'), indent=1)
 
@@ -87,7 +88,7 @@ def main():
         r = p.predict(a, b, when=when, passengers=pax, vendor_id=vendor, weather=weather, live_route=False)
         tests.append({'input': {'pickup': a, 'dropoff': b, 'when': when, 'weather': weather, 'passengers': pax,
                                 'vendor': vendor, 'live_route': False},
-                      'seconds': r['seconds'], 'by_hour': r['by_hour']})
+                      'seconds': r['seconds'], 'by_hour': r['by_hour'], 'by_day': r['by_day']})
     json.dump(tests, open(os.path.join(out, 'selftest.json'), 'w'), indent=1)
 
     # ---- page: same UI as the Flask app
