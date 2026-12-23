@@ -9,12 +9,12 @@ learned from historical trip data where the actual travel time is known.
 | # | Main Task | Models |
 |---|-----------|--------|
 | 1 | Data Collection & Cleaning | Linear Regression |
-| 2 | EDA & Feature Engineering | Polynomial Regression |
+| 2 | EDA | Polynomial Regression |
 | 3 | Preprocessing & Regularization | Ridge + Lasso |
 | 4 | Tree-Based Models | Decision Tree + Random Forest + XGBoost |
 | 5 | Distance & Kernel Models | KNN + SVR |
 | 6 | Ensemble Models & Model Comparison | AdaBoost + Gradient Boosting + LightGBM |
-| 7 | Machine Learning + GUI + Real-Time Prediction | CatBoost |
+| 7 | Feature Engineering + GUI + Real-Time Prediction | CatBoost |
 
 ##  Project Structure
 
