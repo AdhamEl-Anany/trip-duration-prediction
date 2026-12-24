@@ -1,16 +1,3 @@
-"""
-Feature engineering for the NYC Taxi Trip Duration project (Person 2).
-
-Used by 02_eda_feature_engineering.ipynb, 05_polynomial_regression.ipynb
-and any other model notebook:
-
-    from src.feature_engineering import add_features, get_feature_columns
-    df = add_features(df)
-    features = get_feature_columns(df)
-
-Every feature uses only information known at PICKUP time
-(no trip_duration, trip_duration_log or dropoff_datetime) -> no target leakage.
-"""
 import numpy as np
 import pandas as pd
 
